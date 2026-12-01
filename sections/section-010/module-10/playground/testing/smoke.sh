@@ -6,6 +6,8 @@ if [[ "$(kubectl config current-context)" != "$context" ]]; then
   exit 1
 fi
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# grep -q quits at the first match; with pipefail that can kill the writer (SIGPIPE).
+has() { grep "$@" >/dev/null; }
 N="-n starfleet"
 work=$(mktemp -d); trap 'rm -rf "$work"; kubectl delete namespace harbor --ignore-not-found --wait=false >/dev/null' EXIT
 cat > "$work/services.yaml" <<'EOF'
@@ -49,17 +51,17 @@ spec:
     targetPort: 80
 EOF
 first=$(kubectl $N get pods -l app=scout -o jsonpath='{.items[0].status.podIP}')
-kubectl $N exec probe -- curl -s -m 5 "http://$first" | grep -q 'Welcome to nginx' || fail 'pod IP answers'
+kubectl $N exec probe -- curl -s -m 5 "http://$first" | has 'Welcome to nginx' || fail 'pod IP answers'
 kubectl apply -f "$work/services.yaml"
 for attempt in $(seq 1 30); do
   [ "$(kubectl $N get endpointslices -l kubernetes.io/service-name=scout -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]} {end}' | wc -w | tr -d ' ')" = 2 ] && break
   sleep 2
 done
-kubectl $N describe service scout | grep -q 'Endpoints:.*:80,' || fail 'two endpoints'
-answers() { for attempt in $(seq 1 20); do kubectl "$@" 2>/dev/null | grep -q 'Welcome to nginx' && return 0; sleep 2; done; return 1; }
+kubectl $N describe service scout | has 'Endpoints:.*:80,' || fail 'two endpoints'
+answers() { for attempt in $(seq 1 20); do kubectl "$@" 2>/dev/null | has 'Welcome to nginx' && return 0; sleep 2; done; return 1; }
 answers $N exec probe -- curl -s -m 5 http://scout || fail 'short name'
-kubectl $N exec probe -- nslookup scout.starfleet.svc.cluster.local | grep -q "$(kubectl $N get service scout -o jsonpath='{.spec.clusterIP}')" || fail 'full name resolves'
-kubectl $N exec probe -- cat /etc/resolv.conf | grep -q 'search starfleet.svc.cluster.local' || fail 'search list'
+kubectl $N exec probe -- nslookup scout.starfleet.svc.cluster.local | has "$(kubectl $N get service scout -o jsonpath='{.spec.clusterIP}')" || fail 'full name resolves'
+kubectl $N exec probe -- cat /etc/resolv.conf | has 'search starfleet.svc.cluster.local' || fail 'search list'
 for ip in $(kubectl get nodes -o jsonpath='{.items[*].status.addresses[?(@.type=="InternalIP")].address}'); do
   answers $N exec probe -- curl -s -m 5 "http://$ip:30080" || fail "node port on $ip"
 done

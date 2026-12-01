@@ -6,6 +6,8 @@ if [[ "$(kubectl config current-context)" != "$context" ]]; then
   exit 1
 fi
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# grep -q quits at the first match; with pipefail that can kill the writer (SIGPIPE).
+has() { grep "$@" >/dev/null; }
 N="-n starfleet"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 in_shuttle() { kubectl $N exec deploy/shuttle -- "$@"; }
@@ -183,7 +185,7 @@ roll "$work/secret-env.yaml"
 roll "$work/files.yaml"
 [ "$(in_shuttle cat /etc/shuttle/config/MODE)" = impulse ] || fail 'mounted configmap'
 [ "$(in_shuttle cat /etc/shuttle/secret/token)" = T0k3n-4815 ] || fail 'mounted secret'
-in_shuttle ls -lL /etc/shuttle/secret | grep -q -- '-r--------' || fail 'defaultMode 0400'
+in_shuttle ls -lL /etc/shuttle/secret | has -- '-r--------' || fail 'defaultMode 0400'
 ! in_shuttle printenv TOKEN >/dev/null || fail 'token left env'
 kubectl $N patch configmap shuttle-config --type merge -p '{"data":{"MODE":"warp"}}'
 for attempt in $(seq 1 60); do [ "$(in_shuttle cat /etc/shuttle/config/MODE)" = warp ] && break; sleep 3; done
