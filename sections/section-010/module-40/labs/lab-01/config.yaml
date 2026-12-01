@@ -1,0 +1,56 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-168-lab-010-04-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    preloadImages:
+    - docker.io/library/busybox:1.37.0
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: claim-bound
+    description: The PersistentVolumeClaim logbook asks for 1Gi ReadWriteOnce from
+      the StorageClass standard and is Bound
+    type: file
+    source: validation/validate-claim-bound.sh
+    points: 1
+  - name: mounted
+    description: The container of logbook mounts the claim logbook at /data instead
+      of the emptyDir
+    type: file
+    source: validation/validate-mounted.sh
+    points: 1
+  - name: log-kept
+    description: The current logbook pod reads stardate 4815 from /data/captain.log,
+      and /data/boot.log shows it was written by an earlier pod
+    type: file
+    source: validation/validate-log-kept.sh
+    points: 1

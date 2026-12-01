@@ -1,0 +1,23 @@
+{
+  "context": "kind-astro-ats-168-lab-010-04-01",
+  "cluster": "astro-ats-168-lab-010-04-01",
+  "namespace": "starfleet-168-010-04-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "logbook",
+      "namespace": "starfleet-168-010-04-01",
+      "expected": {
+        "spec": {
+          "selector": {
+            "matchLabels": {
+              "app": "logbook"
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    }
+  ],
+  "behavior": []
+}

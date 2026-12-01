@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" width="780" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">A Secret value is encoded, not encrypted</title>
+  <desc id="desc">The value T0k3n-4815 goes through base64 and becomes VDBrM24tNDgxNQ== in the Secret. Anyone who can read the Secret runs base64 -d and gets T0k3n-4815 back, without any key.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+<rect class="box" x="20" y="60" width="180" height="60" rx="8"/>
+  <text class="label" x="110" y="85" text-anchor="middle">YOU TYPE</text>
+  <text class="code" x="110" y="107" text-anchor="middle">T0k3n-4815</text>
+  <rect class="ask" x="290" y="60" width="200" height="60" rx="8"/>
+  <text class="label" x="390" y="85" text-anchor="middle">SECRET STORES</text>
+  <text class="code" x="390" y="107" text-anchor="middle">VDBrM24tNDgxNQ==</text>
+  <rect class="drop" x="580" y="60" width="180" height="60" rx="8"/>
+  <text class="label" x="670" y="85" text-anchor="middle">ANYONE READS</text>
+  <text class="code" x="670" y="107" text-anchor="middle">T0k3n-4815</text>
+  <path class="line" d="M202 90 L287 90" marker-end="url(#arrow)"/>
+  <text class="code" x="245" y="80" text-anchor="middle">base64</text>
+  <path class="dashed" d="M492 90 L577 90" marker-end="url(#arrowbad)"/>
+  <text class="code" x="535" y="80" text-anchor="middle">base64 -d</text>
+  <text class="bad" x="20" y="170">no key needed: base64 is a way to write bytes as text</text>
+  <text class="good" x="20" y="205">protect Secrets with RBAC, encryption at rest and an external store</text>
+</svg>

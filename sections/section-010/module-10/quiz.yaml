@@ -1,0 +1,192 @@
+# Knowledge check for section 010, module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats168-010-01
+course_id: ATS168
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: Networking, Configuration And Storage
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats168-010-01-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why clients should not use pod IP addresses.
+  source_readings:
+  - sections/section-010/module-10/course-010-why-services-exist.md
+  prompt: A Deployment replaces a crashed pod. What happens to the IP address a client had saved for the old pod?
+  options:
+  - id: a
+    text: The new pod takes over the same address.
+    explanation: Each new pod gets a new address from the pod range.
+  - id: b
+    text: It leads nowhere; the new pod has a different address.
+    explanation: Correct. That is why clients talk to a Service instead.
+  - id: c
+    text: The Deployment forwards it to the new pod.
+    explanation: A Deployment manages pods; it does not forward traffic.
+  - id: d
+    text: The kubelet updates the client with the new address.
+    explanation: The kubelet does not know about clients.
+  correct_option: b
+  explanation: Pod addresses change with every restart, rollout and scale change; a Service gives one stable address.
+- id: ats168-010-01-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain how a Service selects its pods.
+  source_readings:
+  - sections/section-010/module-10/course-010-why-services-exist.md
+  prompt: How does a Service decide which pods receive its traffic?
+  options:
+  - id: a
+    text: It sends to every pod in its namespace.
+    explanation: Only pods that match the selector receive traffic.
+  - id: b
+    text: It follows the name of the Deployment in the Service manifest.
+    explanation: A Service has no link to a Deployment.
+  - id: c
+    text: Its `selector` matches pod labels, and only ready pods become endpoints.
+    explanation: Correct. The EndpointSlice lists the ready matching pods.
+  - id: d
+    text: The scheduler assigns pods to Services.
+    explanation: The scheduler places pods on nodes; it does not assign Services.
+  correct_option: c
+  explanation: A Service selects pods by label, and the EndpointSlice lists the ready ones.
+- id: ats168-010-01-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the EndpointSlices of a Service.
+  source_readings:
+  - sections/section-010/module-10/course-010-why-services-exist.md
+  prompt: A Service exists, but `curl` to it fails, and its EndpointSlice shows `<unset>` under ENDPOINTS. What is the most likely cause?
+  options:
+  - id: a
+    text: The selector does not match the labels of any pod.
+    explanation: Correct. Compare the selector with `kubectl get pods --show-labels`.
+  - id: b
+    text: CoreDNS is not running.
+    explanation: A DNS failure gives "Could not resolve host", and it does not empty the EndpointSlice.
+  - id: c
+    text: The Service is of type ClusterIP.
+    explanation: ClusterIP Services have endpoints like any other type.
+  - id: d
+    text: The pods listen on port 80.
+    explanation: Port 80 is fine; the EndpointSlice is empty because no pod matches.
+  correct_option: a
+  explanation: An empty EndpointSlice means no ready pod matches the selector.
+- id: ats168-010-01-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain port and targetPort.
+  source_readings:
+  - sections/section-010/module-10/course-010-why-services-exist.md
+  prompt: 'A Service has `port: 8080` and `targetPort: 80`. Which statement is true?'
+  options:
+  - id: a
+    text: Clients connect to port 80 and the container listens on 8080.
+    explanation: It is the other way round.
+  - id: b
+    text: Clients connect to port 8080, and the connection reaches the container on port 80.
+    explanation: Correct. `port` belongs to the Service, `targetPort` to the container.
+  - id: c
+    text: Both ports are opened on every node.
+    explanation: That is what `nodePort` does, and only for NodePort Services.
+  - id: d
+    text: The manifest is invalid because the ports differ.
+    explanation: The ports may differ.
+  correct_option: b
+  explanation: '`port` is what clients use; `targetPort` is where the container listens.'
+- id: ats168-010-01-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose between ClusterIP, NodePort and LoadBalancer.
+  source_readings:
+  - sections/section-010/module-10/course-020-service-types.md
+  prompt: A database must be reachable only by other pods in the cluster. Which Service type fits?
+  options:
+  - id: a
+    text: LoadBalancer
+    explanation: That would publish the database outside the cluster.
+  - id: b
+    text: NodePort
+    explanation: That opens a port on every node.
+  - id: c
+    text: ClusterIP
+    explanation: Correct. ClusterIP, the default, is reachable only inside the cluster.
+  - id: d
+    text: ExternalName
+    explanation: ExternalName points to a name outside the cluster; it does not select pods.
+  correct_option: c
+  explanation: ClusterIP is the default and the right type for internal backends.
+- id: ats168-010-01-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a NodePort Service opens.
+  source_readings:
+  - sections/section-010/module-10/course-020-service-types.md
+  prompt: 'A NodePort Service uses `nodePort: 30080`. On which nodes does port 30080 answer?'
+  options:
+  - id: a
+    text: On every node of the cluster, also where no matching pod runs.
+    explanation: Correct. kube-proxy forwards from any node to a pod.
+  - id: b
+    text: Only on nodes that run a matching pod.
+    explanation: The port is open on all nodes.
+  - id: c
+    text: Only on the control plane node.
+    explanation: Every node opens the port.
+  - id: d
+    text: On no node; 30080 is only a cluster address.
+    explanation: The node port is opened on the nodes.
+  correct_option: a
+  explanation: A NodePort Service opens the same port on every node.
+- id: ats168-010-01-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why a LoadBalancer Service stays pending on kind.
+  source_readings:
+  - sections/section-010/module-10/course-020-service-types.md
+  prompt: On a kind cluster, a LoadBalancer Service shows `EXTERNAL-IP <pending>`. Why?
+  options:
+  - id: a
+    text: The selector is wrong.
+    explanation: A wrong selector gives empty endpoints, not a pending address.
+  - id: b
+    text: LoadBalancer Services need a NodePort first.
+    explanation: Kubernetes adds the node port itself.
+  - id: c
+    text: No controller creates load balancers on kind, so no external address is assigned.
+    explanation: Correct. A cloud controller or a project such as MetalLB fills that role.
+  - id: d
+    text: The Service waits until a pod sends traffic to it.
+    explanation: Traffic does not assign addresses.
+  correct_option: c
+  explanation: A LoadBalancer Service needs a controller that creates the load balancer.
+- id: ats168-010-01-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Use Service DNS names across namespaces.
+  source_readings:
+  - sections/section-010/module-10/course-030-service-dns-names.md
+  prompt: A pod in namespace `harbor` must reach the Service `scout` in namespace `starfleet`. Which name works?
+  options:
+  - id: a
+    text: '`scout`'
+    explanation: The short name resolves only in the namespace of the Service.
+  - id: b
+    text: '`scout.starfleet`'
+    explanation: Correct. The search suffix `svc.cluster.local` completes it.
+  - id: c
+    text: '`starfleet.scout`'
+    explanation: The Service name comes first, then the namespace.
+  - id: d
+    text: '`scout.harbor.svc.cluster.local`'
+    explanation: That names a Service in `harbor`, which does not exist.
+  correct_option: b
+  explanation: The full name is `<service>.<namespace>.svc.cluster.local`; `<service>.<namespace>` works from any namespace.

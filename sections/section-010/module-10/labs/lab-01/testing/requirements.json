@@ -1,0 +1,35 @@
+{
+  "context": "kind-astro-ats-168-lab-010-01-01",
+  "cluster": "astro-ats-168-lab-010-01-01",
+  "namespace": "starfleet-168-010-01-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "scout",
+      "namespace": "starfleet-168-010-01-01",
+      "expected": {
+        "spec": {
+          "replicas": 2,
+          "selector": {
+            "matchLabels": {
+              "app": "scout"
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "probe",
+      "namespace": "starfleet-168-010-01-01",
+      "expected": {
+        "metadata": {
+          "name": "probe"
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

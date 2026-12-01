@@ -1,0 +1,192 @@
+# Knowledge check for section 010, module 40. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats168-010-04
+course_id: ATS168
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: Networking, Configuration And Storage
+placement:
+  position: after
+  reading: sections/section-010/module-40/course-100-summary.md
+questions:
+- id: ats168-010-04-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what happens to the container filesystem.
+  source_readings:
+  - sections/section-010/module-40/course-010-volumes-and-pod-lifetime.md
+  prompt: A container writes `/captain.log` outside any volume, then crashes, and the kubelet restarts it in the same pod. What happens to the file?
+  options:
+  - id: a
+    text: It is kept, because the pod is the same.
+    explanation: Only volumes belong to the pod. The container starts fresh from its image.
+  - id: b
+    text: It is moved into an emptyDir.
+    explanation: Kubernetes never moves files into volumes.
+  - id: c
+    text: It is lost, because the new container starts from the image.
+    explanation: Correct. Data outside a volume dies with the container.
+  - id: d
+    text: It is saved to the node and restored on the next start.
+    explanation: Nothing saves the written layer of a container.
+  correct_option: c
+  explanation: The container filesystem lives exactly as long as the container.
+- id: ats168-010-04-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain the lifetime of an emptyDir volume.
+  source_readings:
+  - sections/section-010/module-40/course-010-volumes-and-pod-lifetime.md
+  prompt: A pod writes to an `emptyDir` volume. Which event deletes the data?
+  options:
+  - id: a
+    text: The pod is deleted and the Deployment starts a replacement.
+    explanation: Correct. An emptyDir is created with the pod and deleted with it.
+  - id: b
+    text: The container restarts after a crash.
+    explanation: An emptyDir survives a container restart.
+  - id: c
+    text: A second container in the same pod reads it.
+    explanation: Sharing between containers of one pod is a common use of emptyDir.
+  - id: d
+    text: The node runs out of CPU.
+    explanation: CPU does not affect the volume.
+  correct_option: a
+  explanation: An emptyDir belongs to the pod.
+- id: ats168-010-04-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Describe PersistentVolumes and PersistentVolumeClaims.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: Which statement about PersistentVolumes and PersistentVolumeClaims is true?
+  options:
+  - id: a
+    text: Both are namespaced, and a pod mounts the PersistentVolume directly.
+    explanation: Volumes are cluster-wide, and pods mount claims.
+  - id: b
+    text: A claim can be bound to several volumes at once.
+    explanation: Binding is one to one.
+  - id: c
+    text: A PersistentVolume is a request; a claim is the real storage.
+    explanation: It is the other way round.
+  - id: d
+    text: A PersistentVolume is cluster-wide storage; a claim is a namespaced request that a pod mounts.
+    explanation: Correct. The claim is bound to exactly one volume.
+  correct_option: d
+  explanation: PV is the storage, PVC is the request, and the pod uses the claim.
+- id: ats168-010-04-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain dynamic provisioning.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: 'A claim names `storageClassName: standard`. No PersistentVolume exists. What creates the volume?'
+  options:
+  - id: a
+    text: The kubelet, when the pod starts.
+    explanation: The kubelet mounts volumes; it does not provision them.
+  - id: b
+    text: The provisioner named in the StorageClass standard.
+    explanation: Correct. That is dynamic provisioning.
+  - id: c
+    text: Nobody; an administrator must create it first.
+    explanation: That is static provisioning. A StorageClass creates volumes on demand.
+  - id: d
+    text: The scheduler.
+    explanation: The scheduler picks a node; it does not create storage.
+  correct_option: b
+  explanation: A StorageClass names a provisioner that creates volumes for claims.
+- id: ats168-010-04-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the volume binding mode.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: A new claim uses a StorageClass with `WaitForFirstConsumer`. No pod uses it. What is its status?
+  options:
+  - id: a
+    text: '`Bound`, with an empty volume.'
+    explanation: No volume is created yet.
+  - id: b
+    text: '`Failed`.'
+    explanation: Nothing failed.
+  - id: c
+    text: '`Pending`, waiting for a pod that uses it.'
+    explanation: Correct. The volume is created on the node where that pod is scheduled.
+  - id: d
+    text: '`Lost`.'
+    explanation: '`Lost` means the bound volume disappeared.'
+  correct_option: c
+  explanation: With WaitForFirstConsumer, Pending before the first pod is expected.
+- id: ats168-010-04-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read access modes.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: Which access mode lets many pods on different nodes read and write the same volume?
+  options:
+  - id: a
+    text: '`ReadWriteOnce`'
+    explanation: RWO allows one node at a time.
+  - id: b
+    text: '`ReadOnlyMany`'
+    explanation: ROX is read-only.
+  - id: c
+    text: '`ReadWriteOncePod`'
+    explanation: RWOP allows exactly one pod.
+  - id: d
+    text: '`ReadWriteMany`'
+    explanation: Correct. It needs storage such as a network file system.
+  correct_option: d
+  explanation: 'RWX: read and write from many nodes.'
+- id: ats168-010-04-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain the reclaim policy.
+  source_readings:
+  - sections/section-010/module-40/course-030-use-a-claim-in-a-pod.md
+  prompt: A claim on a volume with reclaim policy `Delete` is deleted after its pod is gone. What happens to the data?
+  options:
+  - id: a
+    text: The volume and its data are deleted.
+    explanation: Correct. `Retain` would keep the volume as `Released`.
+  - id: b
+    text: The volume stays `Released` for an administrator.
+    explanation: That is the `Retain` policy.
+  - id: c
+    text: The data moves to a new claim with the same name.
+    explanation: Nothing moves data automatically.
+  - id: d
+    text: Nothing; the claim cannot be deleted.
+    explanation: A claim no pod uses can be deleted.
+  correct_option: a
+  explanation: Delete removes the volume with the claim; Retain keeps it.
+- id: ats168-010-04-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Troubleshoot a claim stuck in Terminating.
+  source_readings:
+  - sections/section-010/module-40/course-030-use-a-claim-in-a-pod.md
+  prompt: 'You delete a claim and it stays `Terminating`. `kubectl describe pvc` shows `Used By: logbook-7c976cdd67-zl74q`. Why?'
+  options:
+  - id: a
+    text: The StorageClass does not allow deletion.
+    explanation: Classes have no such setting.
+  - id: b
+    text: The finalizer `kubernetes.io/pvc-protection` keeps the claim while a pod uses it.
+    explanation: Correct. Delete or change the workload, and the claim goes.
+  - id: c
+    text: The volume is full.
+    explanation: Fullness does not block deletion.
+  - id: d
+    text: The claim must be deleted with `--force`.
+    explanation: The protection waits for the pod; remove the pod instead.
+  correct_option: b
+  explanation: A claim in use is protected until no pod uses it.

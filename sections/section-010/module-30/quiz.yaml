@@ -1,0 +1,192 @@
+# Knowledge check for section 010, module 30. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats168-010-03
+course_id: ATS168
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: Networking, Configuration And Storage
+placement:
+  position: after
+  reading: sections/section-010/module-30/course-100-summary.md
+questions:
+- id: ats168-010-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why configuration lives outside the container image.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: Why do teams keep settings in a ConfigMap instead of building them into the image?
+  options:
+  - id: a
+    text: A ConfigMap makes the container start faster.
+    explanation: Start time does not depend on where settings live.
+  - id: b
+    text: Images cannot contain text files.
+    explanation: Images can contain any file.
+  - id: c
+    text: One image can then run in every environment, with the settings coming from each cluster or namespace.
+    explanation: Correct. Only the ConfigMap differs between test and production.
+  - id: d
+    text: A ConfigMap encrypts the settings.
+    explanation: A ConfigMap stores plain text.
+  correct_option: c
+  explanation: Separating configuration from the image lets one build run everywhere.
+- id: ats168-010-03-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Hand ConfigMap keys to a container.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: 'A container lists `env: [{name: MODE, valueFrom: {configMapKeyRef: {name: shuttle-config, key: MODE}}}]`. The ConfigMap also holds `SPEED`. Which variables does the container get from it?'
+  options:
+  - id: a
+    text: Only `MODE`.
+    explanation: Correct. `env` takes only the keys it lists; `envFrom` would take all of them.
+  - id: b
+    text: '`MODE` and `SPEED`.'
+    explanation: That would need `envFrom` with a `configMapRef`.
+  - id: c
+    text: None, because `env` cannot read ConfigMaps.
+    explanation: '`valueFrom.configMapKeyRef` reads one key.'
+  - id: d
+    text: Only `SPEED`.
+    explanation: The listed key is MODE.
+  correct_option: a
+  explanation: '`env` with `configMapKeyRef` maps one key to one variable.'
+- id: ats168-010-03-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain when a ConfigMap change reaches a container.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: You change `MODE` in a ConfigMap that a running pod reads with `envFrom`. What does `printenv MODE` in that pod show a few minutes later?
+  options:
+  - id: a
+    text: The new value; the kubelet updates variables every minute.
+    explanation: The kubelet updates mounted files, never the environment of a running process.
+  - id: b
+    text: Nothing; the variable is removed until restart.
+    explanation: The variable keeps its old value.
+  - id: c
+    text: An error, because the ConfigMap is in use.
+    explanation: A ConfigMap in use can still change, unless it is immutable.
+  - id: d
+    text: The old value, until the pod is restarted.
+    explanation: Correct. Run `kubectl rollout restart` to start pods with the new value.
+  correct_option: d
+  explanation: Environment variables are copied once, when the container starts.
+- id: ats168-010-03-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Troubleshoot a missing ConfigMap.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: A new pod shows status `CreateContainerConfigError`. What is the most likely cause?
+  options:
+  - id: a
+    text: The image does not exist.
+    explanation: A missing image gives `ErrImagePull` or `ImagePullBackOff`.
+  - id: b
+    text: The pod refers to a ConfigMap, Secret or key that does not exist.
+    explanation: Correct. `kubectl describe pod` names the missing object.
+  - id: c
+    text: The node is out of memory.
+    explanation: That gives other states, such as `Pending` or `OOMKilled`.
+  - id: d
+    text: The container command exited.
+    explanation: An exiting command gives `CrashLoopBackOff`.
+  correct_option: b
+  explanation: '`CreateContainerConfigError` means the kubelet cannot build the container configuration.'
+- id: ats168-010-03-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why base64 is not encryption.
+  source_readings:
+  - sections/section-010/module-30/course-020-secrets.md
+  prompt: 'A Secret shows `token: VDBrM24tNDgxNQ==`. Who can read the original token?'
+  options:
+  - id: a
+    text: Only the API server, which holds the key.
+    explanation: Base64 has no key.
+  - id: b
+    text: Nobody; the value is hashed.
+    explanation: Base64 is reversible.
+  - id: c
+    text: Anyone who can read the Secret, with `base64 -d`.
+    explanation: Correct. Base64 is an encoding, not encryption.
+  - id: d
+    text: Only pods in the kube-system namespace.
+    explanation: Any pod that mounts the Secret, and any user who can get it, can read it.
+  correct_option: c
+  explanation: Base64 only turns bytes into text; decoding needs no secret.
+- id: ats168-010-03-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name what protects a Secret.
+  source_readings:
+  - sections/section-010/module-30/course-020-secrets.md
+  prompt: Which measure actually keeps Secret values from being read by the wrong people?
+  options:
+  - id: a
+    text: Encoding the values twice with base64.
+    explanation: Double encoding is still trivially reversible.
+  - id: b
+    text: RBAC rules that grant access to Secrets only to those who need it.
+    explanation: Correct. Encryption at rest and keeping Secrets out of Git help too.
+  - id: c
+    text: Setting the Secret type to Opaque.
+    explanation: The type only describes the keys.
+  - id: d
+    text: Using `kubectl describe` instead of `kubectl get`.
+    explanation: That hides values on screen, not from anyone allowed to `get` the Secret.
+  correct_option: b
+  explanation: Access control and encryption at rest protect Secrets; base64 does not.
+- id: ats168-010-03-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Mount a Secret as files.
+  source_readings:
+  - sections/section-010/module-30/course-030-mount-configuration-as-files.md
+  prompt: 'A Secret `shuttle-token` with the key `token` is mounted with `mountPath: /etc/shuttle`. Where does the container find the value?'
+  options:
+  - id: a
+    text: In the file `/etc/shuttle/token`, decoded.
+    explanation: Correct. Each key becomes one file in the mount folder.
+  - id: b
+    text: In the file `/etc/shuttle`, base64-encoded.
+    explanation: The mount path is a folder, and the kubelet decodes the values.
+  - id: c
+    text: In the variable `TOKEN`.
+    explanation: A volume creates files, not variables.
+  - id: d
+    text: In `/etc/shuttle/shuttle-token/token`.
+    explanation: The Secret name is not part of the path.
+  correct_option: a
+  explanation: A configMap or secret volume puts one file per key into the mount folder.
+- id: ats168-010-03-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Compare environment variables and mounted files.
+  source_readings:
+  - sections/section-010/module-30/course-030-mount-configuration-as-files.md
+  prompt: A ConfigMap is used both as `envFrom` and as a mounted volume in one running pod. You change a value. What do you see after two minutes?
+  options:
+  - id: a
+    text: Both the variable and the file show the new value.
+    explanation: The variable keeps its old value.
+  - id: b
+    text: Neither changes until the pod restarts.
+    explanation: Mounted files update without a restart.
+  - id: c
+    text: The pod restarts by itself.
+    explanation: Kubernetes does not restart pods when a ConfigMap changes.
+  - id: d
+    text: The file shows the new value; the variable still shows the old one.
+    explanation: Correct. The kubelet updates mounted files; the environment never changes.
+  correct_option: d
+  explanation: Mounted files follow the ConfigMap; environment variables do not.

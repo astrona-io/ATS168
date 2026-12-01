@@ -1,0 +1,192 @@
+# Knowledge check for section 010, module 20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats168-010-02
+course_id: ATS168
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: Networking, Configuration And Storage
+placement:
+  position: after
+  reading: sections/section-010/module-20/course-100-summary.md
+questions:
+- id: ats168-010-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why HTTP routing needs one entry point.
+  source_readings:
+  - sections/section-010/module-20/course-010-http-into-the-cluster.md
+  prompt: A team runs ten web apps in one cluster. Why route them through one HTTP entry point instead of ten LoadBalancer Services?
+  options:
+  - id: a
+    text: LoadBalancer Services cannot carry HTTP.
+    explanation: They carry any TCP traffic, HTTP included.
+  - id: b
+    text: One entry point can send each request to the right Service by host name or path, and needs only one external address.
+    explanation: Correct. Ten LoadBalancers mean ten addresses and ten bills.
+  - id: c
+    text: Pods cannot listen on port 80 without an entry point.
+    explanation: Pods can listen on port 80.
+  - id: d
+    text: ClusterIP Services stop working when there are more than ten.
+    explanation: There is no such limit.
+  correct_option: b
+  explanation: An HTTP router reads host and path and fans one address out to many Services.
+- id: ats168-010-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what an Ingress needs to work.
+  source_readings:
+  - sections/section-010/module-20/course-010-http-into-the-cluster.md
+  prompt: You apply an Ingress, and `kubectl get ingress` shows no ADDRESS and CLASS `<none>`. `kubectl get ingressclass` prints "No resources found". Why does no traffic flow?
+  options:
+  - id: a
+    text: The Ingress needs a NodePort.
+    explanation: The Ingress points at Services; the type of those Services is not the problem here.
+  - id: b
+    text: Ingress objects work only in the default namespace.
+    explanation: An Ingress works in any namespace.
+  - id: c
+    text: CoreDNS has not picked up the Ingress yet.
+    explanation: CoreDNS does not serve Ingress objects.
+  - id: d
+    text: No Ingress controller runs in the cluster, so nothing reads the Ingress.
+    explanation: Correct. An Ingress is only a request until a controller acts on it.
+  correct_option: d
+  explanation: Kubernetes stores the Ingress, but only a controller turns it into routing.
+- id: ats168-010-02-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why the Gateway API is the newer standard.
+  source_readings:
+  - sections/section-010/module-20/course-010-http-into-the-cluster.md
+  prompt: Why does Kubernetes point new work toward the Gateway API instead of Ingress?
+  options:
+  - id: a
+    text: The Ingress API is frozen, and its routing extras live in controller-specific annotations; the Gateway API puts them in typed fields and splits the roles.
+    explanation: Correct. The same Gateway API manifest works with any conformant implementation.
+  - id: b
+    text: Ingress has been removed from Kubernetes.
+    explanation: Ingress still exists and is stable; it gets no new features.
+  - id: c
+    text: The Gateway API needs no controller.
+    explanation: It needs an implementation, such as Envoy Gateway.
+  - id: d
+    text: The Gateway API carries only HTTPS.
+    explanation: It carries HTTP, HTTPS and other protocols.
+  correct_option: a
+  explanation: Ingress is frozen; the Gateway API is portable, expressive and role-oriented.
+- id: ats168-010-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Match the Gateway API resources to their roles.
+  source_readings:
+  - sections/section-010/module-20/course-020-the-gateway-api.md
+  prompt: Which resource does an application team usually write to send its own paths to its own Service?
+  options:
+  - id: a
+    text: GatewayClass
+    explanation: The infrastructure provider owns the class.
+  - id: b
+    text: Gateway
+    explanation: The cluster operator owns the Gateway and its listeners.
+  - id: c
+    text: HTTPRoute
+    explanation: Correct. Routes belong to the application team.
+  - id: d
+    text: EndpointSlice
+    explanation: Kubernetes writes EndpointSlices for a Service; nobody writes them for routing.
+  correct_option: c
+  explanation: GatewayClass for the provider, Gateway for the operator, HTTPRoute for the app team.
+- id: ats168-010-02-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the status of a Gateway.
+  source_readings:
+  - sections/section-010/module-20/course-020-the-gateway-api.md
+  prompt: A Gateway shows `PROGRAMMED True`, but every request gets `404`. What is missing?
+  options:
+  - id: a
+    text: A GatewayClass.
+    explanation: Without a class the Gateway would not be programmed.
+  - id: b
+    text: A route attached to the Gateway.
+    explanation: Correct. A programmed Gateway with no routes has nowhere to send requests.
+  - id: c
+    text: A Service of type LoadBalancer for each app.
+    explanation: The apps stay ClusterIP; the gateway reaches them inside the cluster.
+  - id: d
+    text: A restart of the Envoy proxy.
+    explanation: The proxy picks up routes without a restart.
+  correct_option: b
+  explanation: The Gateway opens the listener; routes decide where requests go.
+- id: ats168-010-02-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write path matches in an HTTPRoute.
+  source_readings:
+  - sections/section-010/module-20/course-030-route-traffic-with-httproute.md
+  prompt: A rule matches `PathPrefix` `/scout` and sends to the Service `scout` on port 80. Which request does it route?
+  options:
+  - id: a
+    text: '`/bridge/`'
+    explanation: That path does not start with `/scout`.
+  - id: b
+    text: Only `/scout` exactly.
+    explanation: That would be the `Exact` match type.
+  - id: c
+    text: Every request, whatever the path.
+    explanation: Only paths under `/scout` match.
+  - id: d
+    text: '`/scout/` and `/scout/logs`, both sent with the path unchanged.'
+    explanation: Correct. A prefix match passes the original path on.
+  correct_option: d
+  explanation: '`PathPrefix` matches the path and every path below it.'
+- id: ats168-010-02-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain how a route attaches to a Gateway.
+  source_readings:
+  - sections/section-010/module-20/course-030-route-traffic-with-httproute.md
+  prompt: An HTTPRoute should attach to the Gateway `edge` in its own namespace. Which field does that?
+  options:
+  - id: a
+    text: '`parentRefs` with `name: edge`'
+    explanation: Correct. Gateway status then counts it in `attachedRoutes`.
+  - id: b
+    text: '`backendRefs` with `name: edge`'
+    explanation: backendRefs name the Services that receive traffic.
+  - id: c
+    text: 'A label `gateway: edge` on the route'
+    explanation: Routes attach by reference, not by label.
+  - id: d
+    text: '`gatewayClassName: edge`'
+    explanation: That field belongs to a Gateway and names a class.
+  correct_option: a
+  explanation: '`parentRefs` names the Gateway; `backendRefs` names the Services.'
+- id: ats168-010-02-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Troubleshoot an HTTPRoute with its status.
+  source_readings:
+  - sections/section-010/module-20/course-030-route-traffic-with-httproute.md
+  prompt: A route shows `Accepted=True` and `ResolvedRefs=False` with reason `BackendNotFound`, and requests on its path get `500`. What is wrong?
+  options:
+  - id: a
+    text: The Gateway rejected the route.
+    explanation: '`Accepted=True` means the Gateway took it.'
+  - id: b
+    text: The path match type is wrong.
+    explanation: A wrong match gives `404`, not `BackendNotFound`.
+  - id: c
+    text: A `backendRef` names a Service that does not exist.
+    explanation: Correct. Fix the name or create the Service.
+  - id: d
+    text: The pods of the Service are not ready.
+    explanation: That leaves the Service with no endpoints but does not give `BackendNotFound`.
+  correct_option: c
+  explanation: '`ResolvedRefs=False` with `BackendNotFound` points at a wrong Service name.'

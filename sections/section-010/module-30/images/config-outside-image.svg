@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">One image, configuration from the cluster</title>
+  <desc id="desc">One container image runs in two namespaces. In each namespace a ConfigMap shuttle-config holds different values, MODE=cruise for testing and MODE=warp for production. The kubelet reads the ConfigMap when it starts the container and hands the values in as environment variables.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+<rect class="frame" x="20" y="110" width="170" height="80" rx="8"/>
+  <text class="strong" x="105" y="140" text-anchor="middle">image</text>
+  <text class="code" x="105" y="165" text-anchor="middle">busybox:1.37.0</text>
+  <text class="label" x="300" y="30">NAMESPACE TESTING</text>
+  <rect class="ask" x="300" y="45" width="200" height="60" rx="8"/>
+  <text class="strong" x="400" y="70" text-anchor="middle">ConfigMap</text>
+  <text class="code" x="400" y="92" text-anchor="middle">MODE=cruise</text>
+  <rect class="box" x="560" y="45" width="200" height="60" rx="8"/>
+  <text class="strong" x="660" y="70" text-anchor="middle">container</text>
+  <text class="code" x="660" y="92" text-anchor="middle">$MODE = cruise</text>
+  <text class="label" x="300" y="180">NAMESPACE PRODUCTION</text>
+  <rect class="ask" x="300" y="195" width="200" height="60" rx="8"/>
+  <text class="strong" x="400" y="220" text-anchor="middle">ConfigMap</text>
+  <text class="code" x="400" y="242" text-anchor="middle">MODE=warp</text>
+  <rect class="box" x="560" y="195" width="200" height="60" rx="8"/>
+  <text class="strong" x="660" y="220" text-anchor="middle">container</text>
+  <text class="code" x="660" y="242" text-anchor="middle">$MODE = warp</text>
+  <path class="line" d="M192 140 L525 140 L525 95 L557 95" marker-end="url(#arrow)"/>
+  <path class="line" d="M192 160 L525 160 L525 207 L557 207" marker-end="url(#arrow)"/>
+  <path class="okline" d="M502 62 L557 62" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M502 238 L557 238" marker-end="url(#arrowok)"/>
+  <text class="good" x="20" y="285">same image everywhere, settings per environment</text>
+</svg>
