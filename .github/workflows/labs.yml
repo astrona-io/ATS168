@@ -144,9 +144,9 @@ jobs:
       - name: Install kind and astrona
         run: |
           mkdir -p "$HOME/bin"
-          curl -fsSLo "$HOME/bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
-          echo "$(curl -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64.sha256sum" | cut -d' ' -f1)  $HOME/bin/kind" | sha256sum -c -
-          curl -fsSLo "$HOME/bin/astrona" "https://github.com/astrona-io/astrona-cli/releases/download/v${ASTRONA_VERSION}/astrona-linux-amd64"
+          curl --retry 5 --retry-all-errors --retry-delay 5 -fsSLo "$HOME/bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
+          echo "$(curl --retry 5 --retry-all-errors --retry-delay 5 -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64.sha256sum" | cut -d' ' -f1)  $HOME/bin/kind" | sha256sum -c -
+          curl --retry 5 --retry-all-errors --retry-delay 5 -fsSLo "$HOME/bin/astrona" "https://github.com/astrona-io/astrona-cli/releases/download/v${ASTRONA_VERSION}/astrona-linux-amd64"
           echo "${ASTRONA_SHA256}  $HOME/bin/astrona" | sha256sum -c -
           chmod +x "$HOME/bin/kind" "$HOME/bin/astrona"
           echo "$HOME/bin" >>"$GITHUB_PATH"
@@ -182,7 +182,7 @@ jobs:
       - name: Install oras
         if: matrix.env.runtime == 'qemu'
         run: |
-          curl -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
+          curl --retry 5 --retry-all-errors --retry-delay 5 -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
           echo "${ORAS_SHA256}  $RUNNER_TEMP/oras.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$HOME/bin" oras
           oras version
