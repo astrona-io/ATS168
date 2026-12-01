@@ -23,7 +23,7 @@ Every course has people behind it. Authors write the pages, the labs and the que
 <table>
   <tr>
     <td align="center" valign="top" width="120"><img src="images/author/parisnakitakejser.png" alt="Paris Nakita Kejser" width="120"></td>
-    <td><strong>Paris Nakita Kejser</strong><br>Paris is the founder of Astrona.io and a Golden Kubestronaut, one of a small group of engineers who hold every Cloud Native Computing Foundation (CNCF) certification. As a public speaker and an active voice in local CNCF meetup groups, Paris shares practical cloud native knowledge with the community. Astrona.io brings that same hands-on approach to every learner.<br><a href="https://github.com/parisnakitakejser">GitHub</a> · <a href="https://www.linkedin.com/in/parisnakitakejser/">LinkedIn</a></td>
+    <td><strong>Paris Nakita Kejser</strong><br>Paris is the founder of Astrona.io and a Golden Kubestronaut, one of a small group of engineers who hold every Cloud Native Computing Foundation (CNCF) certification. As a public speaker and an active voice in local CNCF meetup groups, Paris shares practical Cloud Native knowledge with the community. Astrona.io brings that same hands-on approach to every learner.<br><a href="https://github.com/parisnakitakejser">GitHub</a> · <a href="https://www.linkedin.com/in/parisnakitakejser/">LinkedIn</a></td>
   </tr>
 </table>
 
