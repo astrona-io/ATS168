@@ -1,0 +1,23 @@
+{
+  "context": "kind-astro-ats-168-lab-010-03-01",
+  "cluster": "astro-ats-168-lab-010-03-01",
+  "namespace": "starfleet-168-010-03-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "shuttle",
+      "namespace": "starfleet-168-010-03-01",
+      "expected": {
+        "spec": {
+          "selector": {
+            "matchLabels": {
+              "app": "shuttle"
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    }
+  ],
+  "behavior": []
+}

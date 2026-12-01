@@ -1,0 +1,59 @@
+{
+  "context": "kind-astro-ats-168-lab-010-02-01",
+  "cluster": "astro-ats-168-lab-010-02-01",
+  "namespace": "starfleet-168-010-02-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "bridge",
+      "namespace": "starfleet-168-010-02-01",
+      "expected": {
+        "spec": {
+          "selector": {
+            "matchLabels": {
+              "app": "bridge"
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "deployment",
+      "name": "scout",
+      "namespace": "starfleet-168-010-02-01",
+      "expected": {
+        "spec": {
+          "selector": {
+            "matchLabels": {
+              "app": "scout"
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "probe",
+      "namespace": "starfleet-168-010-02-01",
+      "expected": {
+        "metadata": {
+          "name": "probe"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "gateway",
+      "name": "edge",
+      "namespace": "starfleet-168-010-02-01",
+      "expected": {
+        "spec": {
+          "gatewayClassName": "eg"
+        }
+      }
+    }
+  ],
+  "behavior": []
+}

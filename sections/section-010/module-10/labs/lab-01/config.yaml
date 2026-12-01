@@ -1,0 +1,57 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-168-lab-010-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    preloadImages:
+    - docker.io/library/nginx:1.30.8-alpine
+    - docker.io/curlimages/curl:8.22.0
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: scout-service
+    description: A ClusterIP Service scout on port 80 selects the scout pods, lists
+      both as endpoints and answers from the probe pod
+    type: file
+    source: validation/validate-scout-service.sh
+    points: 1
+  - name: bridge-upstream
+    description: The ConfigMap bridge-config holds in its key upstream a DNS name
+      of the scout Service, and the probe pod reaches scout through that name
+    type: file
+    source: validation/validate-bridge-upstream.sh
+    points: 1
+  - name: scout-nodeport
+    description: A NodePort Service scout-nodeport sends port 30080 on every node
+      to the scout pods
+    type: file
+    source: validation/validate-scout-nodeport.sh
+    points: 1

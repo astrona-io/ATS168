@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" width="780" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">One load balancer per application, or one entry point</title>
+  <desc id="desc">Left: three applications, each behind its own LoadBalancer Service with its own address. Right: one load balancer in front of one HTTP router; the router sends /bridge to the bridge Service and /scout to the scout Service, both ClusterIP.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+<text class="label" x="30" y="30">ONE LOAD BALANCER EACH</text>
+  <rect class="drop" x="30" y="50" width="120" height="44" rx="8"/><text x="90" y="77" text-anchor="middle">LB 1</text>
+  <rect class="drop" x="30" y="130" width="120" height="44" rx="8"/><text x="90" y="157" text-anchor="middle">LB 2</text>
+  <rect class="drop" x="30" y="210" width="120" height="44" rx="8"/><text x="90" y="237" text-anchor="middle">LB 3</text>
+  <rect class="box" x="200" y="50" width="130" height="44" rx="8"/><text x="265" y="77" text-anchor="middle">bridge</text>
+  <rect class="box" x="200" y="130" width="130" height="44" rx="8"/><text x="265" y="157" text-anchor="middle">scout</text>
+  <rect class="box" x="200" y="210" width="130" height="44" rx="8"/><text x="265" y="237" text-anchor="middle">logbook</text>
+  <path class="line" d="M152 72 L197 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M152 152 L197 152" marker-end="url(#arrow)"/>
+  <path class="line" d="M152 232 L197 232" marker-end="url(#arrow)"/>
+  <text class="bad" x="30" y="295">three addresses, three bills</text>
+  <text class="label" x="420" y="30">ONE ENTRY POINT</text>
+  <rect class="ok" x="420" y="130" width="90" height="44" rx="8"/><text x="465" y="157" text-anchor="middle">LB</text>
+  <rect class="ask" x="545" y="115" width="90" height="74" rx="8"/>
+  <text class="strong" x="590" y="145" text-anchor="middle">HTTP</text>
+  <text class="strong" x="590" y="167" text-anchor="middle">router</text>
+  <rect class="box" x="670" y="50" width="95" height="44" rx="8"/><text x="717" y="77" text-anchor="middle">bridge</text>
+  <rect class="box" x="670" y="130" width="95" height="44" rx="8"/><text x="717" y="157" text-anchor="middle">scout</text>
+  <rect class="box" x="670" y="210" width="95" height="44" rx="8"/><text x="717" y="237" text-anchor="middle">logbook</text>
+  <path class="okline" d="M512 152 L542 152" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M637 135 L667 75" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M637 152 L667 152" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M637 170 L667 230" marker-end="url(#arrowok)"/>
+  <text class="code" x="560" y="80">/bridge</text>
+  <text class="code" x="560" y="250">/logbook</text>
+  <text class="good" x="420" y="295">one address, routes by host and path</text>
+</svg>

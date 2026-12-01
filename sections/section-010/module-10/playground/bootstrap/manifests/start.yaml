@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scout
+  namespace: starfleet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: scout
+  template:
+    metadata:
+      labels:
+        app: scout
+    spec:
+      containers:
+      - name: web
+        image: docker.io/library/nginx:1.30.8-alpine
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+  namespace: starfleet
+spec:
+  containers:
+  - name: curl
+    image: docker.io/curlimages/curl:8.22.0
+    command: ["sleep", "infinity"]

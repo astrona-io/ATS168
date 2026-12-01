@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logbook
+  namespace: starfleet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logbook
+  template:
+    metadata:
+      labels:
+        app: logbook
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: app
+        image: docker.io/library/busybox:1.37.0
+        command: ["sh", "-c", "trap 'exit 0' TERM; while true; do sleep 1; done"]

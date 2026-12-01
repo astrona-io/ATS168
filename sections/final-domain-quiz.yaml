@@ -1,0 +1,563 @@
+# Final domain quiz. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats168-final
+course_id: ATS168
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: final
+  title: Final Domain Quiz
+questions:
+- id: ats168-final-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why Services exist.
+  source_readings:
+  - sections/section-010/module-10/course-010-why-services-exist.md
+  prompt: Why should a client pod not connect to another pod by its IP address?
+  options:
+  - id: a
+    text: Pod IP addresses are public and unsafe.
+    explanation: Pod IPs are internal to the cluster.
+  - id: b
+    text: A replaced pod gets a new IP address, so the address stops working.
+    explanation: Correct. A Service gives a stable name and address.
+  - id: c
+    text: Pods cannot reach each other without a Service.
+    explanation: Pods can reach each other by IP; the address just does not last.
+  - id: d
+    text: Pod IP addresses change every minute.
+    explanation: They change when the pod is replaced, not on a timer.
+  correct_option: b
+  explanation: Pods are replaced often; a Service stays.
+- id: ats168-final-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain how a Service finds its pods.
+  source_readings:
+  - sections/section-010/module-10/course-010-why-services-exist.md
+  prompt: A Service answers nothing, and `kubectl get endpointslices` lists no endpoints for it. What is the most likely cause?
+  options:
+  - id: a
+    text: The cluster DNS is down.
+    explanation: DNS does not fill EndpointSlices.
+  - id: b
+    text: The Service has the wrong type.
+    explanation: Every type selects pods the same way.
+  - id: c
+    text: The selector of the Service matches no ready pod labels.
+    explanation: Correct. Compare the selector with `kubectl get pods --show-labels`.
+  - id: d
+    text: The Service needs a restart.
+    explanation: Services are not restarted.
+  correct_option: c
+  explanation: A Service selects pods by label; no match means no endpoints.
+- id: ats168-final-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Distinguish port and targetPort.
+  source_readings:
+  - sections/section-010/module-10/course-020-service-types.md
+  prompt: 'A Service has `port: 80` and `targetPort: 8080`. What does each mean?'
+  options:
+  - id: a
+    text: Clients connect to 80 on the Service; the container listens on 8080.
+    explanation: Correct.
+  - id: b
+    text: The container listens on 80; clients use 8080.
+    explanation: It is the other way round.
+  - id: c
+    text: Port 80 is for HTTP, 8080 for HTTPS.
+    explanation: The numbers say nothing about the protocol.
+  - id: d
+    text: 80 opens on every node; 8080 is internal.
+    explanation: A port on every node is a NodePort.
+  correct_option: a
+  explanation: '`port` is for clients; `targetPort` is where the container listens.'
+- id: ats168-final-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Compare Service types.
+  source_readings:
+  - sections/section-010/module-10/course-020-service-types.md
+  prompt: Which Service type is reachable only from inside the cluster?
+  options:
+  - id: a
+    text: NodePort
+    explanation: A NodePort opens a port on every node.
+  - id: b
+    text: LoadBalancer
+    explanation: A LoadBalancer asks for an outside address.
+  - id: c
+    text: Every type, because all Services are internal.
+    explanation: NodePort and LoadBalancer open the Service to the outside.
+  - id: d
+    text: ClusterIP
+    explanation: Correct. It is the default type.
+  correct_option: d
+  explanation: ClusterIP is internal.
+- id: ats168-final-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Compare Service types.
+  source_readings:
+  - sections/section-010/module-10/course-020-service-types.md
+  prompt: A Service of type LoadBalancer on a cluster without a cloud load balancer controller shows `EXTERNAL-IP <pending>`. What still works?
+  options:
+  - id: a
+    text: Nothing; the Service is broken.
+    explanation: A LoadBalancer Service also has a cluster IP and a node port.
+  - id: b
+    text: Its cluster IP and its node port.
+    explanation: Correct. LoadBalancer builds on NodePort and ClusterIP.
+  - id: c
+    text: Only its external address.
+    explanation: No external address was given.
+  - id: d
+    text: Only DNS, without an address.
+    explanation: The cluster IP works.
+  correct_option: b
+  explanation: Each type adds to the one before it.
+- id: ats168-final-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build Service DNS names.
+  source_readings:
+  - sections/section-010/module-10/course-030-service-dns-names.md
+  prompt: What is the full DNS name of the Service `bridge` in the namespace `starfleet`?
+  options:
+  - id: a
+    text: '`bridge.cluster.local`'
+    explanation: The namespace is missing.
+  - id: b
+    text: '`starfleet.bridge.svc.cluster.local`'
+    explanation: The Service name comes first.
+  - id: c
+    text: '`bridge.starfleet.svc.cluster.local`'
+    explanation: Correct.
+  - id: d
+    text: '`bridge.svc.starfleet.local`'
+    explanation: The order is `<service>.<namespace>.svc.cluster.local`.
+  correct_option: c
+  explanation: '`<service>.<namespace>.svc.cluster.local`.'
+- id: ats168-final-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Use short DNS names.
+  source_readings:
+  - sections/section-010/module-10/course-030-service-dns-names.md
+  prompt: A pod in the namespace `engineering` calls `http://bridge`. The Service `bridge` lives in `starfleet`. What happens?
+  options:
+  - id: a
+    text: The name does not resolve, because `bridge` alone searches only the pod's own namespace.
+    explanation: Correct. Use `bridge.starfleet` across namespaces.
+  - id: b
+    text: It works; short names search every namespace.
+    explanation: The search list starts with the pod's own namespace.
+  - id: c
+    text: It reaches a random Service named bridge.
+    explanation: Names are not resolved at random.
+  - id: d
+    text: It works after a pod restart.
+    explanation: A restart does not change the search list.
+  correct_option: a
+  explanation: Short names only work in the same namespace.
+- id: ats168-final-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain HTTP routing into the cluster.
+  source_readings:
+  - sections/section-010/module-20/course-010-http-into-the-cluster.md
+  prompt: Why do teams route HTTP through one entry point instead of one LoadBalancer Service per application?
+  options:
+  - id: a
+    text: LoadBalancer Services cannot carry HTTP.
+    explanation: They carry any TCP traffic.
+  - id: b
+    text: One entry point is required by Kubernetes.
+    explanation: It is a choice, not a rule.
+  - id: c
+    text: One entry point can route by host and path, with one address and one certificate place.
+    explanation: Correct.
+  - id: d
+    text: Each Service can only have one pod.
+    explanation: A Service can select many pods.
+  correct_option: c
+  explanation: One entry point replaces one load balancer per application.
+- id: ats168-final-q09
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain controllers for Ingress and Gateway.
+  source_readings:
+  - sections/section-010/module-20/course-010-http-into-the-cluster.md
+  prompt: You create an Ingress on a cluster without an Ingress controller. What happens?
+  options:
+  - id: a
+    text: The API server rejects it.
+    explanation: The object is accepted.
+  - id: b
+    text: The object is stored, but no traffic is routed.
+    explanation: Correct. A controller must act on it.
+  - id: c
+    text: Kubernetes installs a controller.
+    explanation: Nothing installs one for you.
+  - id: d
+    text: The kube-proxy routes the traffic.
+    explanation: kube-proxy handles Services, not HTTP routing.
+  correct_option: b
+  explanation: An Ingress or Gateway needs an installed controller.
+- id: ats168-final-q10
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why the Gateway API is the newer standard.
+  source_readings:
+  - sections/section-010/module-20/course-020-the-gateway-api.md
+  prompt: Which is a reason the Gateway API follows Ingress?
+  options:
+  - id: a
+    text: It splits the work into objects for the provider, the cluster operator and the application team, with routing features built in instead of annotations.
+    explanation: Correct.
+  - id: b
+    text: It removes the need for a controller.
+    explanation: It still needs one.
+  - id: c
+    text: It only works for TCP, not HTTP.
+    explanation: HTTPRoute is its main route type.
+  - id: d
+    text: Ingress was removed from Kubernetes.
+    explanation: Ingress still exists; it is frozen.
+  correct_option: a
+  explanation: Roles plus portable features.
+- id: ats168-final-q11
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Map Gateway API roles.
+  source_readings:
+  - sections/section-010/module-20/course-020-the-gateway-api.md
+  prompt: Which object does an application team usually write?
+  options:
+  - id: a
+    text: GatewayClass
+    explanation: The infrastructure provider writes it.
+  - id: b
+    text: Gateway
+    explanation: The cluster operator writes it.
+  - id: c
+    text: EnvoyProxy
+    explanation: That is a provider-specific setting.
+  - id: d
+    text: HTTPRoute
+    explanation: Correct. It attaches to a Gateway and points at Services.
+  correct_option: d
+  explanation: 'GatewayClass: provider. Gateway: operator. HTTPRoute: application team.'
+- id: ats168-final-q12
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Match paths with PathPrefix.
+  source_readings:
+  - sections/section-010/module-20/course-030-route-traffic-with-httproute.md
+  prompt: An HTTPRoute rule matches `PathPrefix` `/bridge`. Which request does it match?
+  options:
+  - id: a
+    text: '`/bridgeway`'
+    explanation: A prefix match works on whole path segments.
+  - id: b
+    text: '`/bridge/status`'
+    explanation: Correct. It matches `/bridge` and everything below it.
+  - id: c
+    text: '`/scout/bridge`'
+    explanation: The path must start with `/bridge`.
+  - id: d
+    text: None; `PathPrefix` needs a trailing slash.
+    explanation: No trailing slash is needed.
+  correct_option: b
+  explanation: PathPrefix matches the path and everything below it.
+- id: ats168-final-q13
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Troubleshoot an HTTPRoute.
+  source_readings:
+  - sections/section-010/module-20/course-030-route-traffic-with-httproute.md
+  prompt: 'Requests through the Gateway return 500. The route status shows `ResolvedRefs: False` with reason `BackendNotFound`. What is wrong?'
+  options:
+  - id: a
+    text: The Gateway has no listener.
+    explanation: The route was accepted by its Gateway.
+  - id: b
+    text: The GatewayClass is missing.
+    explanation: Then the Gateway would not be programmed.
+  - id: c
+    text: The route names a Service that does not exist.
+    explanation: Correct. Fix the `backendRefs` name.
+  - id: d
+    text: The pods are too slow.
+    explanation: Slow pods do not change the route status.
+  correct_option: c
+  explanation: Read `Accepted` and `ResolvedRefs` in the route status.
+- id: ats168-final-q14
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain configuration outside the image.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: Why is configuration kept in a ConfigMap instead of in the image?
+  options:
+  - id: a
+    text: One image then runs in every environment with different settings.
+    explanation: Correct.
+  - id: b
+    text: ConfigMaps make images smaller.
+    explanation: Image size is not the reason.
+  - id: c
+    text: ConfigMaps encrypt settings.
+    explanation: They store plain text.
+  - id: d
+    text: Images cannot hold settings.
+    explanation: They can, but then you rebuild for every change.
+  correct_option: a
+  explanation: Separate configuration from the image.
+- id: ats168-final-q15
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Hand ConfigMap keys to a container.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: Which field imports every key of a ConfigMap as environment variables?
+  options:
+  - id: a
+    text: '`env` with `configMapKeyRef`'
+    explanation: That takes one key.
+  - id: b
+    text: '`volumeMounts`'
+    explanation: That mounts files.
+  - id: c
+    text: '`envFrom` with `configMapRef`'
+    explanation: Correct.
+  - id: d
+    text: '`valueFrom` with `fieldRef`'
+    explanation: That reads fields of the pod.
+  correct_option: c
+  explanation: '`envFrom` takes all keys.'
+- id: ats168-final-q16
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain when configuration changes reach a container.
+  source_readings:
+  - sections/section-010/module-30/course-030-mount-configuration-as-files.md
+  prompt: A ConfigMap is used both as an environment variable and as a mounted file. You change it. What happens without a restart?
+  options:
+  - id: a
+    text: Both change.
+    explanation: The environment never changes in a running container.
+  - id: b
+    text: Neither changes.
+    explanation: Mounted files are updated.
+  - id: c
+    text: The variable changes; the file stays.
+    explanation: It is the other way round.
+  - id: d
+    text: The file changes after a short delay; the variable stays.
+    explanation: Correct.
+  correct_option: d
+  explanation: Mounted files follow the ConfigMap; variables do not.
+- id: ats168-final-q17
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain that base64 is not encryption.
+  source_readings:
+  - sections/section-010/module-30/course-020-secrets.md
+  prompt: A teammate says a Secret is safe in Git because its values are encoded. What is wrong with that?
+  options:
+  - id: a
+    text: Nothing; base64 cannot be reversed.
+    explanation: Anyone can run `base64 -d`.
+  - id: b
+    text: Base64 is an encoding that anyone can decode; it hides nothing.
+    explanation: Correct.
+  - id: c
+    text: Secrets are encrypted with the cluster key before Git sees them.
+    explanation: The manifest in Git holds plain base64.
+  - id: d
+    text: Git rejects Secret manifests.
+    explanation: Git stores any text.
+  correct_option: b
+  explanation: Base64 is not encryption.
+- id: ats168-final-q18
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Protect Secrets.
+  source_readings:
+  - sections/section-010/module-30/course-020-secrets.md
+  prompt: Which measures actually protect Secret values in a cluster?
+  options:
+  - id: a
+    text: Writing values with `stringData` instead of `data`.
+    explanation: Both store the same value.
+  - id: b
+    text: Marking the Secret `immutable`.
+    explanation: That stops changes, not reading.
+  - id: c
+    text: RBAC on who can read Secrets or create pods, and encryption at rest in etcd.
+    explanation: Correct.
+  - id: d
+    text: Using `echo` instead of `printf` to encode values.
+    explanation: That only adds a newline.
+  correct_option: c
+  explanation: RBAC, encryption at rest and keeping values out of Git.
+- id: ats168-final-q19
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Troubleshoot a missing ConfigMap.
+  source_readings:
+  - sections/section-010/module-30/course-010-configmaps.md
+  prompt: A new pod shows `CreateContainerConfigError`. What do you check first?
+  options:
+  - id: a
+    text: '`kubectl describe pod` for the ConfigMap, Secret or key it cannot find.'
+    explanation: Correct.
+  - id: b
+    text: The image tag.
+    explanation: Image problems show `ErrImagePull`.
+  - id: c
+    text: The node disk.
+    explanation: Disk pressure shows as evictions.
+  - id: d
+    text: The Service selector.
+    explanation: Services do not stop containers from starting.
+  correct_option: a
+  explanation: A missing ConfigMap or Secret blocks the container start.
+- id: ats168-final-q20
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain pod and container lifetime for data.
+  source_readings:
+  - sections/section-010/module-40/course-010-volumes-and-pod-lifetime.md
+  prompt: Where does data survive a container restart but not the deletion of the pod?
+  options:
+  - id: a
+    text: In the container filesystem.
+    explanation: That is lost on a container restart.
+  - id: b
+    text: In a PersistentVolumeClaim.
+    explanation: A claim also survives the pod.
+  - id: c
+    text: In a ConfigMap.
+    explanation: A ConfigMap is not written by the container.
+  - id: d
+    text: In an `emptyDir` volume.
+    explanation: Correct.
+  correct_option: d
+  explanation: emptyDir lives with the pod.
+- id: ats168-final-q21
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Describe PV, PVC and StorageClass.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: Which object names the provisioner that creates volumes on demand?
+  options:
+  - id: a
+    text: PersistentVolumeClaim
+    explanation: A claim asks for storage.
+  - id: b
+    text: StorageClass
+    explanation: Correct.
+  - id: c
+    text: PersistentVolume
+    explanation: The volume is what gets created.
+  - id: d
+    text: Deployment
+    explanation: A Deployment only uses claims.
+  correct_option: b
+  explanation: 'StorageClass: kind of storage and its provisioner.'
+- id: ats168-final-q22
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the volume binding mode.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: Why does a StorageClass with `WaitForFirstConsumer` leave a new claim `Pending`?
+  options:
+  - id: a
+    text: It waits until a pod using the claim is scheduled, so the volume is created on that pod's node.
+    explanation: Correct.
+  - id: b
+    text: It waits for an administrator to approve the claim.
+    explanation: No approval exists.
+  - id: c
+    text: The claim is too large.
+    explanation: Size errors show a different event.
+  - id: d
+    text: The class is broken.
+    explanation: Pending is expected here.
+  correct_option: a
+  explanation: A Pending claim with WaitForFirstConsumer is waiting for a pod.
+- id: ats168-final-q23
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read access modes.
+  source_readings:
+  - sections/section-010/module-40/course-020-persistentvolumes-claims-and-storageclasses.md
+  prompt: A Deployment with three replicas on three nodes mounts one `ReadWriteOnce` claim. What happens?
+  options:
+  - id: a
+    text: All three pods share the volume.
+    explanation: RWO allows one node at a time.
+  - id: b
+    text: Each pod gets its own copy.
+    explanation: Deployments share their claims.
+  - id: c
+    text: Pods on other nodes than the first cannot mount the volume and do not start.
+    explanation: Correct. Use one replica, RWX storage or a StatefulSet.
+  - id: d
+    text: The claim switches to `ReadWriteMany`.
+    explanation: Access modes do not change by themselves.
+  correct_option: c
+  explanation: RWO limits a volume to one node.
+- id: ats168-final-q24
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Keep data across pod restarts.
+  source_readings:
+  - sections/section-010/module-40/course-030-use-a-claim-in-a-pod.md
+  prompt: A Deployment mounts a claim at `/data`. You delete its pod. What does the new pod see in `/data`?
+  options:
+  - id: a
+    text: An empty folder.
+    explanation: That would be an emptyDir.
+  - id: b
+    text: A copy from the image.
+    explanation: The mount hides the image path.
+  - id: c
+    text: Nothing until the claim is bound again by hand.
+    explanation: The new pod mounts the same claim automatically.
+  - id: d
+    text: The same files, because the claim does not belong to any pod.
+    explanation: Correct.
+  correct_option: d
+  explanation: A claim outlives its pods.
+- id: ats168-final-q25
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Give each replica its own storage.
+  source_readings:
+  - sections/section-010/module-40/course-030-use-a-claim-in-a-pod.md
+  prompt: Which workload creates one claim per replica with `volumeClaimTemplates`?
+  options:
+  - id: a
+    text: DaemonSet
+    explanation: A DaemonSet has no claim templates.
+  - id: b
+    text: StatefulSet
+    explanation: Correct. Pod `db-0` always gets claim `data-db-0` back.
+  - id: c
+    text: Deployment
+    explanation: All pods of a Deployment share its claims.
+  - id: d
+    text: Job
+    explanation: Jobs have no claim templates.
+  correct_option: b
+  explanation: StatefulSets give each replica its own claim.

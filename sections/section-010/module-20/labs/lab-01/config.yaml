@@ -1,0 +1,59 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-168-lab-010-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - docker.io/library/nginx:1.30.8-alpine
+    - docker.io/curlimages/curl:8.22.0
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: route-accepted
+    description: The HTTPRoute fleet is attached to the Gateway edge, and the gateway
+      accepted it with every backend resolved
+    type: file
+    source: validation/validate-route-accepted.sh
+    points: 1
+  - name: bridge-path
+    description: A request for /bridge/ through the Gateway edge reaches the Service
+      bridge
+    type: file
+    source: validation/validate-bridge-path.sh
+    points: 1
+  - name: scout-path
+    description: A request for /scout/ through the Gateway edge reaches the Service
+      scout
+    type: file
+    source: validation/validate-scout-path.sh
+    points: 1

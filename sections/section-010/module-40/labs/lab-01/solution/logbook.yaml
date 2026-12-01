@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logbook
+  namespace: starfleet-168-010-04-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logbook
+  template:
+    metadata:
+      labels:
+        app: logbook
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: app
+        image: docker.io/library/busybox:1.37.0
+        command: ["sh", "-c", "echo $HOSTNAME >> /data/boot.log; trap 'exit 0' TERM; while true; do sleep 1; done"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: logbook
