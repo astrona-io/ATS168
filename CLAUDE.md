@@ -123,6 +123,13 @@ Strict guidelines:
   `https://kind.sigs.k8s.io`, `https://helm.sh/docs`,
   `https://fluxcd.io/flux`, `https://gateway.envoyproxy.io/docs`). Addresses
   the reader uses in a command (`http://127.0.0.1:8080`) are fine.
+- **Foundation back-links are the exception.** The track assumes the learner
+  finished the Foundation courses. Each module's `course-000.md` links, in
+  "Before you start" (and inline where natural), to the Foundation course that
+  first taught an idea the module needs, by repository URL
+  (`https://github.com/astrona-io/ATS1xx`), for example
+  `[YAML & Config Fundamentals: YAML Syntax](https://github.com/astrona-io/ATS161)`.
+  Earlier domains of this track (ATS164–ATS169) may be linked the same way.
 - **Files go to the editor first.** When the reader must create or change a
   file, say "Open `scout.yaml` in `nano` and add this:" followed by a plain
   block with only the file content, then the `kubectl` command in its own
